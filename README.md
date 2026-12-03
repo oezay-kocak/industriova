@@ -2,7 +2,7 @@
 
 **A Windows industrial production simulation by Özay Kocak.** Start with a free extraction site, supply it with power, and turn raw materials into inventory, production unlocks and freight. V2 puts that loop in a command deck with a shared readout for cash, energy, storage and company progression.
 
-[Download the Windows x64 playtest](https://github.com/oezay-kocak/industriova/releases/tag/v0.1.0-windows-playtest.1) · [V2 case study](docs/CASE_STUDY_V2.md) · [V1 documentation](README.v1.md) · [V1 source archive](https://github.com/oezay-kocak/industriova/tree/22a91f643810ea8e64039ee71c5a98bc84fe4acc)
+[Download the Windows x64 playtest](https://github.com/oezay-kocak/industriova/releases) · [V2 case study](docs/CASE_STUDY_V2.md) · [V1 documentation](README.v1.md) · [V1 source archive](https://github.com/oezay-kocak/industriova/tree/22a91f643810ea8e64039ee71c5a98bc84fe4acc)
 
 ![Industriova V2 Resources board with an active iron ore extractor, energy and storage readouts, and expansion slots](docs/images/v2/02-ore-production.png)
 
@@ -31,7 +31,7 @@ Download and extract the entire release ZIP to a writable folder. Open **Industr
 
 *Research. The tree presents the company's research choices and prerequisites in a dedicated view.*
 
-The images were captured from the public V2 Windows build in a single synthetic playtest. See [capture and QA evidence](docs/CASE_STUDY_V2.md#verification) for the build, scenario and test scope.
+The starter picker was recaptured from the corrected V2 Windows build. The other images show the original V2 playtest. Both sessions used synthetic companies. See [capture and QA evidence](docs/CASE_STUDY_V2.md#verification) for the build, scenario and test scope.
 
 ## What changed from V1
 
@@ -69,5 +69,7 @@ cd industriova-next
 ../.venv/Scripts/python.exe scripts/v1_reference.py
 cargo test --locked -p industriova-engine
 ```
+
+To check the starter dialog in a built Windows playtest, run `node scripts/test-starter-dialog.mjs "<extracted app directory>"` from `industriova-next`. The check opens the desktop build hidden with a fresh test save.
 
 Özay defined the product, prioritized the requirements and directed and reviewed the development work. Codex implemented the software. The [case study](docs/CASE_STUDY_V2.md) traces requirements to code and acceptance evidence. See [V2 rights and provenance](industriova-next/RIGHTS.md) for the artwork, catalog and dependencies.

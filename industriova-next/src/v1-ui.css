@@ -674,7 +674,7 @@ input[type="search"], .secondary-filters select, .inventory-tools select, .resou
 }
 .industrial-dialog.dialog-wide { width: min(820px, 94vw); }
 .industrial-dialog:has(.building-option:nth-child(4)) { width: min(824px, 94vw); }
-.industrial-dialog:has(.building-choices):not(:has(.building-option:nth-child(4))) { width: min(630px, 94vw); }
+.industrial-dialog:has(.building-choices):not(:has(.building-option:nth-child(4))) { width: min(720px, 94vw); }
 .industrial-dialog::backdrop { background: #0007; backdrop-filter: none; }
 .industrial-dialog .dialog-shell { display: flex; flex-direction: column; gap: 18px; padding: 22px 24px; }
 .industrial-dialog .dialog-head { background: none; padding: 0; color: #101713; border: 0; position: static; min-height: 41px; }
@@ -686,6 +686,10 @@ input[type="search"], .secondary-filters select, .inventory-tools select, .resou
 .industrial-actions .btn { flex: 1; min-height: 48px; font-size: 16px; }
 .industrial-actions .btn:focus-visible, .activity-close:focus-visible { outline: 1px dotted #ffd21f; outline-offset: -5px; }
 .building-choices, .delivery-targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 18px; }
+.building-choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); }
+.building-choices:not(:has(.building-option:nth-child(4))) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
 .industrial-dialog :is(.building-choices, .delivery-targets, .industrial-actions, .machine-actions) {
   border-radius: 10px; background: var(--v1-brushed-steel-layers), #202525;
 }
@@ -696,7 +700,13 @@ input[type="search"], .secondary-filters select, .inventory-tools select, .resou
 }
 .building-option .art { height: 82px; width: 82px; }
 .building-option strong { text-align: center; font: 700 19px/26px var(--v1-ui-font); transform: scaleX(.84); }
-.building-option .btn { width: calc(100% + 8px); min-width: 0; justify-self: start; padding-inline: 1px; white-space: nowrap; }
+.building-option .btn {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
 .building-option .btn, .delivery-targets .btn { min-height: 48px; border-radius: 11px; font: 700 19px var(--v1-label); letter-spacing: .55px; }
 .delivery-targets .btn { height: 48px; padding-inline: 2px; white-space: nowrap; letter-spacing: .15px; }
 @media (max-width: 807px) {
@@ -712,6 +722,10 @@ input[type="search"], .secondary-filters select, .inventory-tools select, .resou
 }
 .industrial-dialog:has(.building-choices):not(:has(.building-option:nth-child(4))) { background-image: url("/assets/v1/starter-steel.png"); }
 .industrial-dialog:has(.building-choices) .industrial-message { line-height: 26px; }
+@media (max-width: 420px) {
+  .industrial-dialog:has(.building-choices) .dialog-head { flex-wrap: wrap; }
+  .industrial-dialog:has(.building-choices) .industrial-message { width: auto; transform: none; }
+}
 .industrial-dialog:has(.delivery-targets, .building-choices) .industrial-actions .btn,
 .industrial-dialog:has(.building-choices) .dialog-head .btn {
   border-radius: 11px; font: 700 19px var(--v1-label); letter-spacing: .1px;
