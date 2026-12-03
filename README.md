@@ -1,19 +1,58 @@
-# Industriova
+# Industriova V2
 
-**Industriova V2 (Industriova Next)** is a local Windows desktop playtest of an industrial production simulation. Build a starter mining site, provide power, configure extraction, and use inventory, freight, contracts and research to develop the company.
+**A Windows industrial production simulation by Özay Kocak.** Start with a free extraction site, supply it with power, and turn raw materials into inventory, production unlocks and freight. V2 puts that loop in a command deck with a shared readout for cash, energy, storage and company progression.
 
-## Architecture
+[Download the Windows x64 playtest](https://github.com/oezay-kocak/industriova/releases/tag/v0.1.0-windows-playtest.1) · [V2 case study](docs/CASE_STUDY_V2.md) · [V1 documentation](README.v1.md) · [V1 source archive](https://github.com/oezay-kocak/industriova/tree/22a91f643810ea8e64039ee71c5a98bc84fe4acc)
 
-- `industriova-next/src/` contains the React and TypeScript interface. Vite builds the application bundle, with PixiJS handling animated production tracks.
-- `industriova-next/src-tauri/` hosts the interface in WebView2 and connects it to Rust through typed Tauri commands.
-- `industriova-next/engine/` owns production, inventory, power, freight, contracts and progression. The standalone V2 catalog is derived from V1's resolved game definitions.
-- SQLite stores local profiles, company state and pending freight. Transactions and revision checks protect the save from stale writers. The default V2 save is `%LOCALAPPDATA%\com.industriova.next\company.sqlite`.
+![Industriova V2 Resources board with an active iron ore extractor, energy and storage readouts, and expansion slots](docs/images/v2/02-ore-production.png)
 
-The local consortium and leaderboard use local company profiles. Play uses an in-game economy and requires no account or game server. A V1 import is available from the company profile for the supported V1 ruleset. The import reads the V1 database and creates a separate V2 company.
+*The Resources board shows one extractor running at Mining Complex 1. The command deck shows its power draw against available generation and the amount held in shared storage.*
 
-## Develop and test V2
+## Play the Windows build
 
-Use Windows x64 with WebView2, Node 22 or later, pnpm (11.25.0 in the reviewed dependency cache), Rust and a Windows C toolchain. Tauri's standard Windows setup uses MSVC and a Windows SDK. If using MinGW, keep tool and build paths free of spaces.
+Download and extract the entire release ZIP to a writable folder. Open **Industriova Next.exe** with **WebView2Loader.dll** beside it. The system Microsoft Edge WebView2 Runtime must be installed. The playtest uses local company profiles and in-game currency. No account or development tools are required.
+
+1. Choose **Mining Complex** in the free starter-site picker.
+2. Install a solar array on **Energy**. Return to **Resources**, install an extractor and assign the **Iron Ore** recipe.
+3. Watch the running card and storage readout. Open the command deck’s **Storage** readout to inspect shared stock. **Inventory** manages equipment cards. Producing enough ore opens the next processing step.
+4. Use **Freight** to assign a route and **Contracts** to check targets and terms. The engine checks available stock and active targets before dispatch and settles cargo on arrival. Research offers a separate tree of prerequisites and effects.
+
+## V2 views
+
+![The Choose Starting Site dialog with Mining Complex selected beside Drilling Field and Agricultural Estate](docs/images/v2/01-starter-site.png)
+
+*Starter site. The three choices establish the company's first extraction route. Mining Complex is selected here.*
+
+![Inventory cards for extractors, freight trucks and processors beneath the shared storage readout](docs/images/v2/03-inventory.png)
+
+*Inventory. Inventory lists equipment held by the company. The command deck still shows the shared storage total and the first-production event above it.*
+
+![The Industriova V2 research interface with a tree of research choices](docs/images/v2/04-research.png)
+
+*Research. The tree presents the company's research choices and prerequisites in a dedicated view.*
+
+The images were captured from the public V2 Windows build in a single synthetic playtest. See [capture and QA evidence](docs/CASE_STUDY_V2.md#verification) for the build, scenario and test scope.
+
+## What changed from V1
+
+| Area | V1 | V2 |
+| --- | --- | --- |
+| Desktop UI | Python with PySide6/Qt boards and dialogs | React and TypeScript in a Tauri/WebView2 shell, with PixiJS for animated production tracks |
+| Simulation boundary | Python rules and desktop screens in the same application | Rust owns commands and state. The UI invokes typed Tauri commands and renders returned snapshots |
+| Player workflow | Facility boards, production configuration and logistics dialogs | A shared command deck keeps cash, energy, storage and progression visible across Resources, Factory, Energy, Freight, Inventory, Contracts and Research |
+| Data and continuity | Original Python definitions and SQLite saves | A resolved V1-derived catalog and an importer for supported V1 saves that creates a separate V2 company |
+| Persistence | Python-managed SQLite | Rust session snapshots in SQLite, with an atomic, revision-checked snapshot update to prevent stale writes |
+
+V1 remains a runnable historical edition with its own [README](README.v1.md) and [case study](docs/CASE_STUDY.md). The V2 port preserves selected rules and verifies them against synthetic V1 references. The test scope is described in the [V2 case study](docs/CASE_STUDY_V2.md).
+
+## Source and development
+
+- [React application](industriova-next/src/App.tsx) and [facility boards](industriova-next/src/BoardView.tsx)
+- [Typed frontend bridge](industriova-next/src/bridge.ts) and [Tauri commands](industriova-next/src-tauri/src/main.rs)
+- [Simulation](industriova-next/engine/src/simulation.rs), [contracts](industriova-next/engine/src/contracts.rs) and [catalog](industriova-next/engine/data/catalog.json)
+- [SQLite session](industriova-next/engine/src/session.rs), [V1 importer](industriova-next/engine/src/legacy.rs) and [engine tests](industriova-next/engine/src/tests.rs)
+
+On Windows x64, install WebView2, Node 22 or newer, pnpm, Rust and a Windows C toolchain. The standard Tauri setup uses MSVC and a Windows SDK. With MinGW, keep tool and build paths free of spaces.
 
 ```powershell
 cd industriova-next
@@ -23,20 +62,12 @@ pnpm tauri dev
 pnpm tauri build --no-bundle
 ```
 
-The desktop build uses the system WebView2 runtime. The frontend bundle requires the Tauri backend for gameplay.
-
-### Engine tests
-
-Set up the V1 Python development environment as described in [the V1 README](README.v1.md), then regenerate the synthetic comparison database before running the tests.
+For engine parity tests, first set up the V1 Python environment using [the V1 instructions](README.v1.md). Then regenerate the synthetic fixture locally and run the locked tests.
 
 ```powershell
 cd industriova-next
-..\.venv\Scripts\python.exe scripts1_reference.py
+../.venv/Scripts/python.exe scripts/v1_reference.py
 cargo test --locked -p industriova-engine
 ```
 
-## V1
-
-The original Python/PySide6 Windows project remains at the repository root. Its setup, tests and rights notice are documented in the [V1 README](README.v1.md). The [archived V1 source](https://github.com/oezay-kocak/industriova/tree/22a91f643810ea8e64039ee71c5a98bc84fe4acc) links directly to the preserved commit.
-
-See [the V2 case study](docs/CASE_STUDY_V2.md) for implementation and QA evidence. See [the V2 rights and provenance notice](industriova-next/RIGHTS.md) for artwork, catalog and dependency information.
+Özay defined the product, prioritized the requirements and directed and reviewed the development work. Codex implemented the software. The [case study](docs/CASE_STUDY_V2.md) traces requirements to code and acceptance evidence. See [V2 rights and provenance](industriova-next/RIGHTS.md) for the artwork, catalog and dependencies.
