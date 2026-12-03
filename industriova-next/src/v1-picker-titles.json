@@ -1,0 +1,10 @@
+{
+  "Assign Resource Card": 0,
+  "Assign Factory Card": -24,
+  "Assign Energy Card": -48,
+  "Assign Freight Card": -72,
+  "Select Resource": -96,
+  "Select Recipe": -120,
+  "Select a Resource": -144,
+  "Select Contract Product": -168
+}

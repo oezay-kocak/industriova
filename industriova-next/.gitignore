@@ -1,0 +1,9 @@
+node_modules/
+dist/
+target/
+release/
+.tools/
+.pnpm-store/
+*.sqlite*
+*.log
+src-tauri/gen/

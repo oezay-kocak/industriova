@@ -1,0 +1,119 @@
+{
+  "group_pool": {
+    "cash": 96000.0,
+    "rp": 1,
+    "xp": 2374.57
+  },
+  "group_rates": {
+    "coal": 160.0,
+    "copper_ore": 160.0,
+    "iron_ore": 160.0,
+    "zinc_ore": 160.0
+  },
+  "group_requirements": {
+    "coal": 19200.0,
+    "copper_ore": 19200.0,
+    "iron_ore": 19200.0,
+    "zinc_ore": 19200.0
+  },
+  "group_xp": 2390.0,
+  "local_rates": {
+    "bauxite": 80.0,
+    "borate_ore": 80.0,
+    "chromium_ore": 80.0,
+    "clay": 80.0,
+    "coal": 80.0,
+    "cobalt_ore": 80.0,
+    "copper_ore": 80.0,
+    "fluorspar": 80.0,
+    "gold_ore": 80.0,
+    "graphite": 80.0,
+    "gypsum": 80.0,
+    "iron_ore": 80.0,
+    "kaolin": 80.0,
+    "lead_ore": 80.0,
+    "limestone": 80.0,
+    "lithium_ore": 80.0,
+    "magnesite": 80.0,
+    "manganese_ore": 80.0,
+    "molybdenum_ore": 80.0,
+    "nickel_ore": 80.0,
+    "niobium_ore": 80.0,
+    "palladium_ore": 80.0,
+    "phosphate_rock": 80.0,
+    "platinum_ore": 80.0,
+    "potash": 80.0,
+    "quartz": 80.0,
+    "rare_earth_ore": 80.0,
+    "salt": 80.0,
+    "silica_sand": 80.0,
+    "silver_ore": 80.0,
+    "sulfur": 80.0,
+    "tin_ore": 80.0,
+    "titanium_ore": 80.0,
+    "tungsten_ore": 80.0,
+    "uranium_ore": 80.0,
+    "vanadium_ore": 80.0,
+    "zinc_ore": 80.0
+  },
+  "market_manifest": 40.0,
+  "now": 1794986000,
+  "personal": {
+    "daily": {
+      "cash": 5756.4,
+      "expires": 1795046400,
+      "requirements": {
+        "coal": 1599.0,
+        "copper_ore": 1599.0,
+        "iron_ore": 1599.0
+      },
+      "xp": 296.73
+    },
+    "regular": {
+      "cash": 640.0,
+      "expires": null,
+      "requirements": {
+        "coal": 320.0,
+        "iron_ore": 320.0
+      },
+      "xp": 54.19
+    },
+    "weekly": {
+      "cash": 26880.0,
+      "expires": 1795392000,
+      "requirements": {
+        "coal": 4800.0,
+        "copper_ore": 4800.0,
+        "iron_ore": 4800.0,
+        "zinc_ore": 4800.0
+      },
+      "xp": 1187.28
+    }
+  },
+  "products": [
+    "iron_ore",
+    "coal",
+    "copper_ore",
+    "zinc_ore"
+  ],
+  "receipts": {
+    "company.local": {
+      "cash": 95950.0,
+      "rp": 1,
+      "xp": 2373.33
+    },
+    "partner": {
+      "cash": 50.0,
+      "rp": 0,
+      "xp": 1.23
+    }
+  },
+  "rp_shares": {
+    "company.local": 0.25,
+    "partner": 0.25
+  },
+  "two_day_xp": {
+    "efficiency": 1000.0,
+    "first_production": 25.0
+  }
+}

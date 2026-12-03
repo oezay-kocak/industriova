@@ -1,151 +1,42 @@
 # Industriova
 
-**Industrial Production Simulation | Business Analysis & AI-Assisted Development**
+**Industriova V2 (Industriova Next)** is a local Windows desktop playtest of an industrial production simulation. Build a starter mining site, provide power, configure extraction, and use inventory, freight, contracts and research to develop the company.
 
-Industriova, formerly Production Zero, is a Python/PySide6 desktop simulation connecting production chains, energy, shared storage, logistics and an in-game economy. Build and configure facilities, inspect resource dependencies, and transport goods to markets and contracts.
+## Architecture
 
-**A portfolio project by Özay Kocak**, focused on product conception, requirements analysis, domain architecture and the direction of AI-assisted software development. The working application, case study and QA records make those decisions and their results available for review.
+- `industriova-next/src/` contains the React and TypeScript interface. Vite builds the application bundle, with PixiJS handling animated production tracks.
+- `industriova-next/src-tauri/` hosts the interface in WebView2 and connects it to Rust through typed Tauri commands.
+- `industriova-next/engine/` owns production, inventory, power, freight, contracts and progression. The standalone V2 catalog is derived from V1's resolved game definitions.
+- SQLite stores local profiles, company state and pending freight. Transactions and revision checks protect the save from stale writers. The default V2 save is `%LOCALAPPDATA%\com.industriova.next\company.sqlite`.
 
-[Case study](docs/CASE_STUDY.md) · [My role](#my-role) · [Run the application](#install-and-run-from-source) · [Portfolio descriptions](docs/portfolio_profile.md)
+The local consortium and leaderboard use local company profiles. Play uses an in-game economy and requires no account or game server. A V1 import is available from the company profile for the supported V1 ruleset. The import reads the V1 database and creates a separate V2 company.
 
-## My Role
+## Develop and test V2
 
-I conceived the product and designed its gameplay loop, domain architecture and features. I planned and prioritised the development work, translated ideas into requirements, and directed AI agents through implementation. I reviewed the results against the intended rules and used test findings and playtest observations to guide revisions. AI agents wrote the implementation code; I did not personally program it. The [case study](docs/CASE_STUDY.md#human-direction-and-ai-assisted-work) explains this division of responsibility and the supporting evidence.
-
-This is a development playtest, not a finished commercial release. Distribution metadata is `0.3.0.dev1`; the default application ruleset identifies itself as `0.3.0.contract-auto-test`. An optional performance mode has its own version and save directory. See the [validation report](docs/PORTFOLIO_RELEASE_REPORT.md) for the reviewed state and limitations.
-
-**For reviewers:** start with the [case study](docs/CASE_STUDY.md), then inspect the linked code and tests. No player population, business revenue or production banking deployment is claimed.
-
-## Screenshots
-
-The screenshots in this README were supplied by the project initiator and show the actual application with development controls visible. They are used unchanged; the [capture manifest](docs/images/playtest/captures.json) records the original filenames and exact hashes. These session views illustrate implemented interfaces and do not replace the documented acceptance checks.
-
-**Factory production and configuration states**
-
-![Factory board with running processors and fabricators awaiting recipe selection](docs/images/playtest/factory.png)
-
-**Freight routing and shipment progress**
-
-![Freight board showing two fleets of trucks with active routes and shipment progress](docs/images/playtest/freight.png)
-
-**Research prerequisites**
-
-![Forestry and Wood research tree with available and locked nodes](docs/images/playtest/research.png)
-
-<details>
-<summary>More application views — five additional owner-supplied screenshots</summary>
-
-**Primary resource production**
-
-![Resources board with two sectors of configured extraction machines](docs/images/playtest/resources.png)
-
-**Energy supply**
-
-![Energy board with solar arrays and fuel-based power plants](docs/images/playtest/energy.png)
-
-**Industrial Supply**
-
-![Industrial Supply catalog with aircraft, ship, train and truck purchase options](docs/images/playtest/industrial-supply.png)
-
-**Production unlock dependencies**
-
-![Unlock tree highlighting Nuclear Material and its downstream production dependencies](docs/images/playtest/unlock-tree.png)
-
-**Chain inspection**
-
-![Semiconductor Die chain inspector showing primary resources, processing and manufacturing inputs](docs/images/playtest/chain-inspector.png)
-
-</details>
-
-## Implemented capabilities
-
-- Separate Resources, Factory and Energy boards with compatible machine placement, configuration, pause controls and infrastructure expansion.
-- Inventory-based card ownership, Industrial Supply purchases, installation, upgrades and production templates.
-- Shared storage, recipe input consumption, energy capacity and fuel constraints.
-- Trucks, trains, aircraft and ships with explicit routes, cargo reservations, transit and settlement.
-- Regular, Daily and Weekly contracts, priority allocation and optional automatic renewal of Regular contracts.
-- Production-based product unlocks, company progression, research prerequisites, modifiers and product specialization.
-- Local SQLite saves, history, inbox/activity feedback and optional performance diagnostics.
-- Local Consortium and leaderboard functionality. Service interfaces exist; a deployed multiplayer backend is not demonstrated.
-
-Retained legacy modules and compatibility tests are not a list of active navigation features. Packs, recycling and the former Market screen must not be inferred to be current tabs merely because their code remains present.
-
-## Economy and production chains
-
-The data-driven catalog describes primary resources, intermediate processing, components and assembled products. Runtime definitions split extraction, drilling and agriculture into primary machine families. Recipes, base prices and progression data live in [the data package](src/production_zero/data); loading applies additional runtime normalization in [definitions.py](src/production_zero/data/definitions.py) and [release_balance.py](src/production_zero/core/release_balance.py).
-
-Production consumes ingredients and creates output subject to power and available shared storage. MK upgrades, rarity and research affect applicable quantities or modifiers. The Production Guide exposes recipe dependencies. A configured chain can still be blocked by inputs, power or storage.
-
-Goods leave stock at freight dispatch and settle after transit. Market settlement uses a dispatch price snapshot. Contract routing accounts for outstanding deliveries, allocates by priority (2, then 1, then Even) and shares a priority group's cargo subject to each contract's remaining need. Regular renewal obtains a new quote rather than reusing a completed order's reward.
-
-The current test ruleset starts primary resources unlocked. Downstream products require 100 self-produced units of each direct ingredient. Settled market sales award 0.1 company XP per dollar of actual revenue; elapsed time alone does not award XP. These rules describe current source and may differ from historical audits. See [progression](src/production_zero/core/progression.py), [XP](src/production_zero/core/company_xp.py), [allocation](src/production_zero/core/contract_allocation.py) and [tests](tests).
-
-## Architecture and technologies
-
-| Layer | Responsibility | Location |
-| --- | --- | --- |
-| Desktop UI | Qt widgets, boards, interaction and rendering | `src/production_zero/ui/` |
-| Domain | State, commands, simulation, economy and progression | `src/production_zero/core/` |
-| Catalog | JSON definitions and runtime loading | `src/production_zero/data/` |
-| Persistence | SQLite serialization, snapshots and queued writes | `src/production_zero/persistence/` |
-| Service boundary | Protocols and local implementations | `src/production_zero/services/` |
-| Diagnostics and QA | Instrumentation, fixtures, captures and audits | `src/production_zero/diagnostics/`, `tests/`, `scripts/` |
-
-The application uses Python, PySide6/Qt Widgets, SQLite and JSON. Automated tests use pytest and Qt test facilities. Windows packaging uses PyInstaller. Some historical asset-processing and visual audit tools additionally use Pillow, NumPy or OpenCV; these are not game runtime dependencies.
-
-Important state transitions have command objects. `GameState` separates owned instances from catalog definitions. The simulation updates production and freight; persistence encodes snapshots and orders background writes. This is a layered desktop application, without a claim of complete event sourcing or a hosted service.
-
-## Install and run from source
-
-Windows is the locally validated platform. The project declares Python **3.11+** and pins **PySide6 6.11.1**; this portfolio verification used Python 3.12.14. Other operating systems have not been validated in this review.
+Use Windows x64 with WebView2, Node 22 or later, pnpm (11.25.0 in the reviewed dependency cache), Rust and a Windows C toolchain. Tauri's standard Windows setup uses MSVC and a Windows SDK. If using MinGW, keep tool and build paths free of spaces.
 
 ```powershell
-git clone https://github.com/oezay-kocak/industriova.git
-cd industriova
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-.\.venv\Scripts\python.exe -m production_zero.app
+cd industriova-next
+pnpm install --frozen-lockfile
+pnpm build
+pnpm tauri dev
+pnpm tauri build --no-bundle
 ```
 
-The portfolio application source is published in the existing [Industriova repository](https://github.com/oezay-kocak/industriova) on `main`. The repository name has changed; the internal Python package remains `production_zero`.
+The desktop build uses the system WebView2 runtime. The frontend bundle requires the Tauri backend for gameplay.
 
-No external account or API key is needed for local play. Normal saves use `%LOCALAPPDATA%\Industriova\playtests\contract-auto-test\saves`, with fallbacks defined in [paths.py](src/production_zero/persistence/paths.py). Previous test rulesets are not automatically loaded. Start a new company for this ruleset. Source launches enable development controls by default; set `$env:PRODUCTION_ZERO_DEV_MODE='0'` to hide them.
+### Engine tests
 
-The package `production_zero`, command `pz-economy-stress` and `PRODUCTION_ZERO_*` environment variables remain compatibility identifiers. The displayed brand is Industriova.
-
-## Testing and quality assurance
+Set up the V1 Python development environment as described in [the V1 README](README.v1.md), then regenerate the synthetic comparison database before running the tests.
 
 ```powershell
-# Standard pytest run
-$env:QT_QPA_PLATFORM='offscreen'
-.\.venv\Scripts\python.exe -m pytest
-
-# Reviewed full-suite method: fresh process per module, bounded timeouts
-.\.venv\Scripts\python.exe scripts/run_release_tests.py . artifacts/portfolio-finalization/tests --timeout 180 --workers 3
+cd industriova-next
+..\.venv\Scripts\python.exe scripts1_reference.py
+cargo test --locked -p industriova-engine
 ```
 
-Inspect every module's exit code in the runner's `results.json`; its own process exit code is not a pass/fail verdict. Process isolation matters for this Qt-heavy suite. Tests cover rules, shipment accounting, progression, migration, save/load, validation and UI interactions. [Current validation](docs/PORTFOLIO_RELEASE_REPORT.md) distinguishes fresh results from historical evidence, native acceptance and longer human playtests.
+## V1
 
-Final portfolio verification on 25 October 2026: **3,784 tests passed across all 121 modules, with no failures, errors or skips**. Two implementation defects were repaired and 13 obsolete test/fixture expectations aligned with documented current rules; the [case-by-case QA record](docs/QA_FINALIZATION.md) explains the evidence and retained assertions.
+The original Python/PySide6 Windows project remains at the repository root. Its setup, tests and rights notice are documented in the [V1 README](README.v1.md). The [archived V1 source](https://github.com/oezay-kocak/industriova/tree/22a91f643810ea8e64039ee71c5a98bc84fe4acc) links directly to the preserved commit.
 
-Historical Windows build recipes retain dated output names and are not a promise of a current downloadable release. This preparation does not distribute an executable. Older reports can refer to ignored local evidence; see the [documentation guide](docs/README.md).
-
-## Generative AI and personal responsibility
-
-Generative AI has been used in implementation, test and documentation work; asset reports identify supplied AI image batches. Generated work requires review against domain rules and observable behavior. AI-generated code and automated results do not establish authorship of the product concept or human acceptance.
-
-The project initiator designed the game concept, architecture, gameplay loop and every feature, planned the work and directed one or more AI agents through implementation. The initiator did not personally write the code; implementation was carried out by AI agents. This division of responsibility was confirmed by the initiator for this portfolio. The [case study](docs/CASE_STUDY.md#human-direction-and-ai-assisted-work) connects that role to inspectable engineering evidence.
-
-## Roadmap — proposed next work
-
-- Complete native Windows acceptance, including drag-and-drop, DPI behavior and extended sessions.
-- Evaluate long-run progression using documented human feedback alongside simulations.
-- Consolidate version metadata and superseded build/QA scripts into a versioned release process.
-- Decide whether local service interfaces should become network services; deployment is not implemented evidence.
-- Keep asset provenance and third-party notices current, and obtain owner approval for future releases.
-
-These are proposed steps, not delivered features or dated commitments.
-
-## License and assets
-
-The owner has chosen to retain the original source and documentation **without a general open-source license**. No MIT license is granted. Artwork was created with GPT without external templates, as confirmed by the owner; its reviewed provenance and hashes are recorded separately. Third-party components retain their own terms. See [RIGHTS.md](RIGHTS.md), [the rights review](docs/RIGHTS_REVIEW.md) and [the asset inventory](docs/ASSET_INVENTORY.csv). Public portfolio availability does not imply unrestricted reuse.
+See [the V2 case study](docs/CASE_STUDY_V2.md) for implementation and QA evidence. See [the V2 rights and provenance notice](industriova-next/RIGHTS.md) for artwork, catalog and dependency information.
