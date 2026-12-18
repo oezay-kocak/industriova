@@ -1,0 +1,34 @@
+name: V2 smoke
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  v2-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: industriova-next
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install locked frontend dependencies
+        run: npm exec --yes --package=pnpm@10.32.1 -- pnpm install --frozen-lockfile
+      - name: Type-check and build the frontend
+        run: npm exec --yes --package=pnpm@10.32.1 -- pnpm build
+      - name: Install Rust
+        run: rustup toolchain install 1.100.0 --profile minimal
+      - name: Exercise the V2 engine
+        run: cargo +1.100.0 test --locked -p industriova-engine --test v2_smoke

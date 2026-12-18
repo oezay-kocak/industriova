@@ -2,7 +2,7 @@
 
 **A Windows industrial production simulation by Özay Kocak.** Start with a free extraction site, supply it with power, and turn raw materials into inventory, production unlocks and freight. V2 puts that loop in a command deck with a shared readout for cash, energy, storage and company progression.
 
-[Download the Windows x64 playtest](https://github.com/oezay-kocak/industriova/releases) · [V2 case study](docs/CASE_STUDY_V2.md) · [V1 documentation](README.v1.md) · [V1 source archive](https://github.com/oezay-kocak/industriova/tree/22a91f643810ea8e64039ee71c5a98bc84fe4acc)
+[Download Playtest 2 for Windows x64 (ZIP)](https://github.com/oezay-kocak/industriova/releases/download/v0.1.0-windows-playtest.2/Industriova-V2-Windows-x64-Playtest.2.zip) · [V2 verification](#verify-v2) · [V2 case study](docs/CASE_STUDY_V2.md) · [V1 documentation](README.v1.md) · [V1 source archive](https://github.com/oezay-kocak/industriova/tree/22a91f643810ea8e64039ee71c5a98bc84fe4acc)
 
 ![Industriova V2 Resources board with an active iron ore extractor, energy and storage readouts, and expansion slots](docs/images/v2/02-ore-production.png)
 
@@ -10,7 +10,7 @@
 
 ## Play the Windows build
 
-Download and extract the entire release ZIP to a writable folder. Open **Industriova Next.exe** with **WebView2Loader.dll** beside it. The system Microsoft Edge WebView2 Runtime must be installed. The playtest uses local company profiles and in-game currency. No account or development tools are required.
+On Windows x64, install the **Microsoft Edge WebView2 Runtime** if it is missing. Extract the entire ZIP into a writable folder and run **Industriova Next.exe** with **WebView2Loader.dll** beside it. The playtest uses local company profiles and in-game currency. [Release notes and SHA-256](https://github.com/oezay-kocak/industriova/releases/tag/v0.1.0-windows-playtest.2)
 
 1. Choose **Mining Complex** in the free starter-site picker.
 2. Install a solar array on **Energy**. Return to **Resources**, install an extractor and assign the **Iron Ore** recipe.
@@ -43,7 +43,7 @@ The starter picker was recaptured from the corrected V2 Windows build. The other
 | Data and continuity | Original Python definitions and SQLite saves | A resolved V1-derived catalog and an importer for supported V1 saves that creates a separate V2 company |
 | Persistence | Python-managed SQLite | Rust session snapshots in SQLite, with an atomic, revision-checked snapshot update to prevent stale writes |
 
-V1 remains a runnable historical edition with its own [README](README.v1.md) and [case study](docs/CASE_STUDY.md). The V2 port preserves selected rules and verifies them against synthetic V1 references. The test scope is described in the [V2 case study](docs/CASE_STUDY_V2.md).
+V2 is the current Windows playtest and lives in `industriova-next/`. V1 is the earlier Python/PySide6 edition with its own [README](README.v1.md) and [case study](docs/CASE_STUDY.md). The V2 port preserves selected rules and verifies them against synthetic V1 references. The test scope is described in the [V2 case study](docs/CASE_STUDY_V2.md).
 
 ## Source and development
 
@@ -52,7 +52,7 @@ V1 remains a runnable historical edition with its own [README](README.v1.md) and
 - [Simulation](industriova-next/engine/src/simulation.rs), [contracts](industriova-next/engine/src/contracts.rs) and [catalog](industriova-next/engine/data/catalog.json)
 - [SQLite session](industriova-next/engine/src/session.rs), [V1 importer](industriova-next/engine/src/legacy.rs) and [engine tests](industriova-next/engine/src/tests.rs)
 
-On Windows x64, install WebView2, Node 22 or newer, pnpm, Rust and a Windows C toolchain. The standard Tauri setup uses MSVC and a Windows SDK. With MinGW, keep tool and build paths free of spaces.
+For desktop development on Windows x64, install WebView2, Node.js 24, pnpm 10.32.1, Rust and the MSVC C++ build tools with a Windows SDK. With MinGW, keep tool and build paths free of spaces.
 
 ```powershell
 cd industriova-next
@@ -61,6 +61,22 @@ pnpm build
 pnpm tauri dev
 pnpm tauri build --no-bundle
 ```
+
+## Verify V2
+
+From a clean checkout, use Node.js 24, pnpm 10.32.1, rustup and a C toolchain for the bundled SQLite build.
+
+```sh
+cd industriova-next
+pnpm install --frozen-lockfile
+pnpm build
+rustup toolchain install 1.100.0 --profile minimal
+cargo +1.100.0 test --locked -p industriova-engine --test v2_smoke
+```
+
+[GitHub Actions](https://github.com/oezay-kocak/industriova/actions/workflows/v2-smoke.yml) runs the locked frontend build and [engine smoke](industriova-next/engine/tests/v2_smoke.rs) on Ubuntu. The smoke starts a company, powers a mine, produces iron ore, unlocks iron processing, and reloads a temporary SQLite save. The [Windows layout check](industriova-next/scripts/test-starter-dialog.mjs) and [recorded Windows playtest evidence](docs/CASE_STUDY_V2.md#verification) cover the desktop app separately.
+
+### V1 parity suite
 
 For engine parity tests, first set up the V1 Python environment using [the V1 instructions](README.v1.md). Then regenerate the synthetic fixture locally and run the locked tests.
 
